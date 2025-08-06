@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Saudi National ID Generator</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 40px;
+        max-width: 600px;
+        margin: auto;
+      }
+      label,
+      select,
+      input,
+      button {
+        display: block;
+        margin-bottom: 15px;
+        width: 100%;
+        padding: 10px;
+        font-size: 1em;
+      }
+      button {
+        cursor: pointer;
+        background-color: #007bff;
+        color: white;
+        border: none;
+      }
+      .result {
+        font-size: 1.2em;
+        font-weight: bold;
+        color: green;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Saudi National ID Generator</h1>
+
+    <label for="dob">Date of Birth:</label>
+    <input type="date" id="dob" required />
+
+    <label for="type">Type:</label>
+    <select id="type">
+      <option value="citizen">Saudi Citizen</option>
+      <option value="resident">Resident (Iqama)</option>
+    </select>
+
+    <button id="generateBtn">Generate ID</button>
+    <p class="result" id="output"></p>
+
+    <script>
+      // 1. Compute Luhn check digit for a 9-digit string
+      function calculateLuhnCheckDigit(id9) {
+        let sum = 0;
+        for (let i = 0; i < 9; i++) {
+          let d = parseInt(id9[i], 10);
+          if (i % 2 === 0) {
+            // double digits in positions 0,2,4,6,8
+            d *= 2;
+            if (d > 9) d -= 9;
+          }
+          sum += d;
+        }
+        return (10 - (sum % 10)) % 10;
+      }
+
+      // 2. Build one valid Saudi ID (10 digits)
+      function generateSaudiId(type, dob) {
+        const prefix = type === "citizen" ? "1" : "2";
+        const date = new Date(dob);
+        const yy = String(date.getFullYear()).slice(-2);
+        const mm = String(date.getMonth() + 1).padStart(2, "0");
+        const dd = String(date.getDate()).padStart(2, "0");
+
+        // TWO-digit serial: 00–99
+        const serial = String(Math.floor(Math.random() * 100)).padStart(2, "0");
+        const id9 = prefix + yy + mm + dd + serial; // 1+6+2 = 9 digits
+        const check = calculateLuhnCheckDigit(id9);
+        return id9 + check; // final 10-digit ID
+      }
+
+      // 3. Wire up button
+      document.getElementById("generateBtn").addEventListener("click", () => {
+        const dob = document.getElementById("dob").value;
+        const type = document.getElementById("type").value;
+        if (!dob) {
+          return alert("Please enter a date of birth.");
+        }
+        const id = generateSaudiId(type, dob);
+        document.getElementById("output").textContent = `Generated ID: ${id}`;
+      });
+    </script>
+  </body>
+</html>
